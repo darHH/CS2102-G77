@@ -38,23 +38,42 @@ CREATE TABLE total_order (
     )
 );
 
+-- CREATE TABLE order_details (
+--     order_detail_id SERIAL PRIMARY KEY,
+--     parent_order_id VARCHAR(20) NOT NULL,
+--     item_name VARCHAR(20) NOT NULL,
+--     staff_id VARCHAR(20) NOT NULL,
+--     quantity INT NOT NULL CHECK (quantity >= 1),
+--     FOREIGN KEY (parent_order_id) REFERENCES total_order(order_id) ON DELETE CASCADE,
+--     FOREIGN KEY (item_name) REFERENCES menu(item_name) ON UPDATE CASCADE,
+--     FOREIGN KEY (staff_id) REFERENCES staff(staff_id)
+-- );
+
 CREATE TABLE order_details (
-    order_detail_id SERIAL PRIMARY KEY,
-    parent_order_id VARCHAR(20) NOT NULL,
+    parent_order_id VARCHAR(20) NOT NULL, 
     item_name VARCHAR(20) NOT NULL,
-    staff_id VARCHAR(20) NOT NULL,
-    quantity INT NOT NULL CHECK (quantity >= 1),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    PRIMARY KEY (parent_order_id, item_name),
     FOREIGN KEY (parent_order_id) REFERENCES total_order(order_id) ON DELETE CASCADE,
-    FOREIGN KEY (item_name) REFERENCES menu(item_name) ON UPDATE CASCADE,
-    FOREIGN KEY (staff_id) REFERENCES staff(staff_id)
+    FOREIGN KEY (item_name) REFERENCES menu(item_name) ON UPDATE CASCADE
+);
+
+CREATE TABLE order_preparation (
+    parent_order_id VARCHAR(20) NOT NULL, 
+    item_name VARCHAR(20) NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    staff_id VARCHAR(20) NOT NULL,
+    PRIMARY KEY (parent_order_id, item_name, staff_id),
+    FOREIGN KEY (parent_order_id, item_name) REFERENCES order_details (parent_order_id, item_name) ON DELETE CASCADE,
+    FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE CASCADE
 );
 
 CREATE TABLE staff_cuisine (
     staff_id VARCHAR(20) NOT NULL,
     cuisine_name VARCHAR(20) NOT NULL,
+    PRIMARY KEY (staff_id, cuisine_name),
     FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE CASCADE,
-    FOREIGN KEY (cuisine_name) REFERENCES cuisine(cuisine_name) ON DELETE CASCADE ON UPDATE CASCADE,
-    PRIMARY KEY (staff_id, cuisine_name)
+    FOREIGN KEY (cuisine_name) REFERENCES cuisine(cuisine_name) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 
